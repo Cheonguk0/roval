@@ -4,7 +4,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
-local HttpService = game:GetService("HttpService")
 
 local player = Players.LocalPlayer
 local camera = Workspace.CurrentCamera
@@ -14,37 +13,12 @@ local RENDER_NAME = "OllieHybridStep"
 if env.__OllieUnload then pcall(env.__OllieUnload) end
 pcall(function() RunService:UnbindFromRenderStep(RENDER_NAME) end)
 
-local CONFIG_DIR = "OllieHub"
-local CONFIG_NAME = "OllieConfig_Hybrid"
-local configMemory = {}
-
-local function loadConfig()
-    if not (isfolder and isfile and readfile) then return end
-    pcall(function()
-        local path = CONFIG_DIR .. "/" .. CONFIG_NAME .. ".json"
-        if isfile(path) then
-            local data = HttpService:JSONDecode(readfile(path))
-            if type(data) == "table" then
-                for k, v in pairs(data) do configMemory[k] = v end
-            end
-        end
-    end)
-end
-local function saveConfig()
-    if not (isfolder and writefile and makefolder) then return false end
-    return pcall(function()
-        if not isfolder(CONFIG_DIR) then makefolder(CONFIG_DIR) end
-        writefile(CONFIG_DIR .. "/" .. CONFIG_NAME .. ".json", HttpService:JSONEncode(configMemory))
-    end)
-end
-loadConfig()
-
 local ok, spread = pcall(require, ReplicatedStorage.Shared.Logic.Spread)
 local ok2, recoil = pcall(require, ReplicatedStorage.Shared.Logic.Recoil)
 
 local aimEnabled = false
-local fovSize = configMemory.aim_fov or 220
-local aimPower = (configMemory.aim_power or 80) / 100
+local fovSize = 300
+local aimPower = 0.5
 local lastTarget = nil
 local lastUpdate = 0
 local noSpreadEnabled = false
@@ -54,7 +28,7 @@ local espTeamCheck = false
 local highlightCache = {}
 local tagCache = {}
 local spinEnabled = false
-local spinSpeed = configMemory.spin_speed or 40
+local spinSpeed = 40
 local hideArmsActive = false
 
 local LOGO_URL = "https://raw.githubusercontent.com/Cheonguk0/Driftwave-Ui-Library/main/assets/dwlogo.png"
@@ -76,7 +50,6 @@ if not Window then return end
 local AimTab = Window:CreateTab("에임", "🎯")
 local VisTab = Window:CreateTab("시각", "👁️")
 local MiscTab = Window:CreateTab("기타", "⚙️")
-local CfgTab = Window:CreateTab("설정", "💾")
 
 local espGui = Instance.new("ScreenGui")
 espGui.Name = "OllieEsp"
@@ -255,65 +228,61 @@ end
 AimTab:CreateSection("에임봇")
 AimTab:CreateToggle({
     Name = "에임봇 활성화",
-    CurrentValue = configMemory.aim_enabled or false,
+    CurrentValue = false,
     Flag = "aim_enabled",
     Callback = function(v) 
         aimEnabled = v 
-        configMemory.aim_enabled = v 
-        Driftwave:Notify({ Title = "에임봇", Content = v and "활성화되었습니다." or "비활성화되었습니다.", Type = v and "Success" or "Info" })
+        pcall(function() Driftwave:Notify({ Title = "에임봇", Content = v and "활성화되었습니다." or "비활성화되었습니다.", Type = v and "Success" or "Info" }) end)
     end
 })
 
 AimTab:CreateSlider({
     Name = "조준 범위 (FOV)",
     Range = {60, 500},
-    CurrentValue = configMemory.aim_fov or 220,
+    CurrentValue = 300,
     Flag = "aim_fov",
-    Callback = function(v) fovSize = v configMemory.aim_fov = v end
+    Callback = function(v) fovSize = v end
 })
 
 AimTab:CreateSlider({
     Name = "조준 강도",
     Range = {10, 100},
-    CurrentValue = configMemory.aim_power or 80,
+    CurrentValue = 50,
     Flag = "aim_power",
-    Callback = function(v) aimPower = math.clamp(v / 100, 0.05, 1) configMemory.aim_power = v end
+    Callback = function(v) aimPower = math.clamp(v / 100, 0.05, 1) end
 })
 
 AimTab:CreateSection("사격 보정")
 AimTab:CreateToggle({
     Name = "노스프레드",
-    CurrentValue = configMemory.no_spread or false,
+    CurrentValue = false,
     Flag = "no_spread",
     Callback = function(v) 
         noSpreadEnabled = v 
         applyNoSpread(v) 
-        configMemory.no_spread = v 
-        Driftwave:Notify({ Title = "노스프레드", Content = v and "활성화되었습니다." or "비활성화되었습니다.", Type = v and "Success" or "Info" })
+        pcall(function() Driftwave:Notify({ Title = "노스프레드", Content = v and "활성화되었습니다." or "비활성화되었습니다.", Type = v and "Success" or "Info" }) end)
     end
 })
 
 AimTab:CreateToggle({
     Name = "무반동",
-    CurrentValue = configMemory.no_recoil or false,
+    CurrentValue = false,
     Flag = "no_recoil",
     Callback = function(v) 
         noRecoilEnabled = v 
         applyNoRecoil(v) 
-        configMemory.no_recoil = v 
-        Driftwave:Notify({ Title = "무반동", Content = v and "활성화되었습니다." or "비활성화되었습니다.", Type = v and "Success" or "Info" })
+        pcall(function() Driftwave:Notify({ Title = "무반동", Content = v and "활성화되었습니다." or "비활성화되었습니다.", Type = v and "Success" or "Info" }) end)
     end
 })
 
 VisTab:CreateSection("ESP")
 VisTab:CreateToggle({
     Name = "ESP 활성화",
-    CurrentValue = configMemory.esp_enabled or false,
+    CurrentValue = false,
     Flag = "esp_enabled",
     Callback = function(v) 
         espEnabled = v 
         espTeamCheck = v
-        configMemory.esp_enabled = v
         if not v then 
             cleanupAll() 
         else
@@ -326,29 +295,28 @@ VisTab:CreateToggle({
                 end
             end)
         end 
-        Driftwave:Notify({ Title = "ESP", Content = v and "활성화되었습니다." or "비활성화되었습니다.", Type = v and "Success" or "Info" })
+        pcall(function() Driftwave:Notify({ Title = "ESP", Content = v and "활성화되었습니다." or "비활성화되었습니다.", Type = v and "Success" or "Info" }) end)
     end
 })
 
 MiscTab:CreateSection("스핀봇")
 MiscTab:CreateToggle({
     Name = "스핀봇 활성화",
-    CurrentValue = configMemory.spin_enabled or false,
+    CurrentValue = false,
     Flag = "spin_enabled",
     Callback = function(v) 
         spinEnabled = v 
-        configMemory.spin_enabled = v 
         if not v then restoreSpin() end 
-        Driftwave:Notify({ Title = "스핀봇", Content = v and "활성화되었습니다." or "비활성화되었습니다.", Type = v and "Success" or "Info" })
+        pcall(function() Driftwave:Notify({ Title = "스핀봇", Content = v and "활성화되었습니다." or "비활성화되었습니다.", Type = v and "Success" or "Info" }) end)
     end
 })
 
 MiscTab:CreateSlider({
     Name = "스핀 속도",
     Range = {1, 100},
-    CurrentValue = configMemory.spin_speed or 40,
+    CurrentValue = 40,
     Flag = "spin_speed",
-    Callback = function(v) spinSpeed = v configMemory.spin_speed = v end
+    Callback = function(v) spinSpeed = v end
 })
 
 MiscTab:CreateSection("시점 제어")
@@ -366,7 +334,7 @@ MiscTab:CreateButton({
             end
         end
         hideArmsActive = true
-        Driftwave:Notify({ Title = "뷰모델", Content = "팔/총이 삭제되었습니다.", Type = "Success" })
+        pcall(function() Driftwave:Notify({ Title = "뷰모델", Content = "팔/총이 삭제되었습니다.", Type = "Success" }) end)
     end
 })
 
@@ -374,7 +342,7 @@ MiscTab:CreateSection("최적화")
 MiscTab:CreateButton({
     Name = "최적화 진행",
     Callback = function()
-        Driftwave:Notify({ Title = "최적화", Content = "최적화 진행 중...", Type = "Info" })
+        pcall(function() Driftwave:Notify({ Title = "최적화", Content = "최적화 진행 중...", Type = "Info" }) end)
         task.spawn(function()
             pcall(function()
                 for _, obj in ipairs(Workspace:GetDescendants()) do
@@ -383,21 +351,8 @@ MiscTab:CreateButton({
                 end
             end)
             task.wait(0.5)
-            Driftwave:Notify({ Title = "최적화", Content = "최적화가 완료되었습니다!", Type = "Success" })
+            pcall(function() Driftwave:Notify({ Title = "최적화", Content = "최적화가 완료되었습니다!", Type = "Success" }) end)
         end)
-    end
-})
-
-CfgTab:CreateSection("콘픽 저장")
-CfgTab:CreateButton({
-    Name = "콘픽 저장",
-    Callback = function()
-        local success = saveConfig()
-        if success then
-            Driftwave:Notify({ Title = "콘픽", Content = "성공적으로 저장되었습니다!", Type = "Success" })
-        else
-            Driftwave:Notify({ Title = "콘픽", Content = "저장에 실패했습니다.", Type = "Error" })
-        end
     end
 })
 
@@ -501,15 +456,6 @@ RunService:BindToRenderStep(RENDER_NAME, Enum.RenderPriority.Camera.Value + 1, f
         for _, p in ipairs(Players:GetPlayers()) do
             if p ~= player then pcall(function() renderEsp(p, p.Character) end) end
         end
-    end
-end)
-
-task.spawn(function()
-    task.wait(2)
-    if espEnabled then
-        espEnabled = false
-        task.wait(0.1)
-        espEnabled = true
     end
 end)
 
