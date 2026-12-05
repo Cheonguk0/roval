@@ -4,7 +4,7 @@
 
 게임링크
 <a href="https://www.roblox.com/share?code=267c7370e307bc4ba35cc8fc8ef793a0&type=ExperienceDetails&stamp=1796452810631">
-  <img src="https://github.com/Cheonguk0/roval/raw/main/rblx.logo.png" alt="roblox" width="120" />
+  <img src="https://github.com/Cheonguk0/roval/raw/main/rblx.logo.png" alt="roblox" width="24" />
 </a>
 
 ```lua
