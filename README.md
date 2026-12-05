@@ -7,7 +7,7 @@
 ↓ 스크립트 ↓
 
 ```lua
-loadstring(game:HttpGet("https://raw.githubusercontent.com/cheonguk0/roval/master/source"))()
+loadstring(game:HttpGet("https://raw.githubusercontent.com/Cheonguk0/roval/refs/heads/main/source"))()
 ```
 
 ## UI
