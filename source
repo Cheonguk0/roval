@@ -1,4 +1,4 @@
-local Driftwave = loadstring(game:HttpGet("https://raw.githubusercontent.com/Cheonguk0/Driftwave-Ui-Library/refs/heads/main/src/source.lua"))()
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
@@ -31,25 +31,21 @@ local spinEnabled = false
 local spinSpeed = 40
 local hideArmsActive = false
 
-local LOGO_URL = "https://raw.githubusercontent.com/Cheonguk0/Driftwave-Ui-Library/main/assets/dwlogo.png"
-
-local Window = Driftwave:CreateWindow({
+local Window = Rayfield:CreateWindow({
     Name = "Ollie Hub",
-    Subtitle = "v1.0",
-    Icon = LOGO_URL,
     LoadingTitle = "Ollie Hub",
-    LoadingSubtitle = "라이브러리 로드 중...",
-    Theme = "Driftwave",
-    ToggleKey = Enum.KeyCode.RightShift,
-    ShowFloatingButton = true,
-    FloatingButtonText = "Ollie",
+    LoadingSubtitle = "by Ollie",
+    ConfigurationSaving = {
+        Enabled = true,
+        FolderName = "OllieHub",
+        FileName = "OllieConfig"
+    },
+    KeySystem = false,
 })
 
-if not Window then return end
-
-local AimTab = Window:CreateTab("에임", "🎯")
-local VisTab = Window:CreateTab("시각", "👁️")
-local MiscTab = Window:CreateTab("기타", "⚙️")
+local AimTab = Window:CreateTab("에임", 4483362458)
+local VisTab = Window:CreateTab("시각", 4483362458)
+local MiscTab = Window:CreateTab("기타", 4483362458)
 
 local espGui = Instance.new("ScreenGui")
 espGui.Name = "OllieEsp"
@@ -232,13 +228,15 @@ AimTab:CreateToggle({
     Flag = "aim_enabled",
     Callback = function(v) 
         aimEnabled = v 
-        pcall(function() Driftwave:Notify({ Title = "에임봇", Content = v and "활성화되었습니다." or "비활성화되었습니다.", Type = v and "Success" or "Info" }) end)
+        Rayfield:Notify({ Title = "에임봇", Content = v and "활성화되었습니다." or "비활성화되었습니다.", Duration = 3 })
     end
 })
 
 AimTab:CreateSlider({
     Name = "조준 범위 (FOV)",
     Range = {60, 500},
+    Increment = 1,
+    Suffix = "",
     CurrentValue = 300,
     Flag = "aim_fov",
     Callback = function(v) fovSize = v end
@@ -247,6 +245,8 @@ AimTab:CreateSlider({
 AimTab:CreateSlider({
     Name = "조준 강도",
     Range = {10, 100},
+    Increment = 1,
+    Suffix = "",
     CurrentValue = 50,
     Flag = "aim_power",
     Callback = function(v) aimPower = math.clamp(v / 100, 0.05, 1) end
@@ -260,7 +260,7 @@ AimTab:CreateToggle({
     Callback = function(v) 
         noSpreadEnabled = v 
         applyNoSpread(v) 
-        pcall(function() Driftwave:Notify({ Title = "노스프레드", Content = v and "활성화되었습니다." or "비활성화되었습니다.", Type = v and "Success" or "Info" }) end)
+        Rayfield:Notify({ Title = "노스프레드", Content = v and "활성화되었습니다." or "비활성화되었습니다.", Duration = 3 })
     end
 })
 
@@ -271,7 +271,7 @@ AimTab:CreateToggle({
     Callback = function(v) 
         noRecoilEnabled = v 
         applyNoRecoil(v) 
-        pcall(function() Driftwave:Notify({ Title = "무반동", Content = v and "활성화되었습니다." or "비활성화되었습니다.", Type = v and "Success" or "Info" }) end)
+        Rayfield:Notify({ Title = "무반동", Content = v and "활성화되었습니다." or "비활성화되었습니다.", Duration = 3 })
     end
 })
 
@@ -295,7 +295,7 @@ VisTab:CreateToggle({
                 end
             end)
         end 
-        pcall(function() Driftwave:Notify({ Title = "ESP", Content = v and "활성화되었습니다." or "비활성화되었습니다.", Type = v and "Success" or "Info" }) end)
+        Rayfield:Notify({ Title = "ESP", Content = v and "활성화되었습니다." or "비활성화되었습니다.", Duration = 3 })
     end
 })
 
@@ -307,13 +307,15 @@ MiscTab:CreateToggle({
     Callback = function(v) 
         spinEnabled = v 
         if not v then restoreSpin() end 
-        pcall(function() Driftwave:Notify({ Title = "스핀봇", Content = v and "활성화되었습니다." or "비활성화되었습니다.", Type = v and "Success" or "Info" }) end)
+        Rayfield:Notify({ Title = "스핀봇", Content = v and "활성화되었습니다." or "비활성화되었습니다.", Duration = 3 })
     end
 })
 
 MiscTab:CreateSlider({
     Name = "스핀 속도",
     Range = {1, 100},
+    Increment = 1,
+    Suffix = "",
     CurrentValue = 40,
     Flag = "spin_speed",
     Callback = function(v) spinSpeed = v end
@@ -334,7 +336,7 @@ MiscTab:CreateButton({
             end
         end
         hideArmsActive = true
-        pcall(function() Driftwave:Notify({ Title = "뷰모델", Content = "팔/총이 삭제되었습니다.", Type = "Success" }) end)
+        Rayfield:Notify({ Title = "뷰모델", Content = "팔/총이 삭제되었습니다.", Duration = 3 })
     end
 })
 
@@ -342,7 +344,7 @@ MiscTab:CreateSection("최적화")
 MiscTab:CreateButton({
     Name = "최적화 진행",
     Callback = function()
-        pcall(function() Driftwave:Notify({ Title = "최적화", Content = "최적화 진행 중...", Type = "Info" }) end)
+        Rayfield:Notify({ Title = "최적화", Content = "최적화 진행 중...", Duration = 3 })
         task.spawn(function()
             pcall(function()
                 for _, obj in ipairs(Workspace:GetDescendants()) do
@@ -351,7 +353,7 @@ MiscTab:CreateButton({
                 end
             end)
             task.wait(0.5)
-            pcall(function() Driftwave:Notify({ Title = "최적화", Content = "최적화가 완료되었습니다!", Type = "Success" }) end)
+            Rayfield:Notify({ Title = "최적화", Content = "최적화가 완료되었습니다!", Duration = 3 })
         end)
     end
 })
@@ -468,6 +470,6 @@ env.__OllieUnload = function()
     restoreSpin()
     cleanupAll()
     pcall(function() espGui:Destroy() end)
-    pcall(function() Driftwave:Destroy() end)
+    pcall(function() Rayfield:Destroy() end)
     env.__OllieUnload = nil
 end
